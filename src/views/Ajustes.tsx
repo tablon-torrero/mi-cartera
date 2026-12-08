@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import type { ViewProps } from '../App';
+import { go } from '../App';
+import { db, exportBackup, importBackup, replaceAll, saveSettings } from '../db';
+import { computePortfolio } from '../engine/portfolio';
+import { eur, parseNum, today } from '../format';
+import type { ImportResult } from '../importer/excel';
+import { sheetTemplate } from '../prices';
+import { Icon } from '../components/ui';
+
+function runImport(file: File): Promise<ImportResult> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../importer/worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => {
+      worker.terminate();
+      if (e.data.ok) resolve(e.data.result);
+      else reject(new Error(e.data.error));
+    };
+    worker.onerror = (e) => {
+      worker.terminate();
+      reject(new Error(e.message || 'No se pudo leer el archivo.'));
+    };
+    file.arrayBuffer().then((buf) => worker.postMessage(buf, [buf]), reject);
+  });
+}
+
+export function Ajustes({ data }: ViewProps) {
+  const st = data.settings;
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'warn' | ''; text: React.ReactNode } | null>(null);
+  const [preview, setPreview] = useState<ImportResult | null>(null);
+  const [form, setForm] = useState({
+    liquidity: String(st.liquidity || '').replace('.', ','),
+    costOfLiving: String(st.costOfLiving || '').replace('.', ','),
+    investGoal: String(st.investGoal || '').replace('.', ','),
+    priceCsvUrl: st.priceCsvUrl,
+  });
+  const [copied, setCopied] = useState(false);
+
+  const onExcel = async (f?: File) => {
+    if (!f) return;
+    setBusy(true);
+    setMsg({ tone: '', text: 'Leyendo la Excel… puede tardar unos segundos.' });
+    try {
+      const r = await runImport(f);
+      setPreview(r);
+      setMsg(null);
+    } catch (e) {
+      setMsg({ tone: 'warn', text: `No se pudo importar: ${e instanceof Error ? e.message : e}` });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmImport = async () => {
+    if (!preview) return;
+    if (data.assets.length && !confirm('Esto sustituye todos los datos actuales de la app por los de la Excel. ¿Seguir?')) return;
+    await replaceAll(preview);
+    setPreview(null);
+    setMsg({ tone: 'ok', text: 'Excel importada.' });
+    go('resumen');
+  };
+
+  const saveGeneral = async () => {
+    await saveSettings({
+      liquidity: parseNum(form.liquidity) ?? 0,
+      costOfLiving: parseNum(form.costOfLiving) ?? 0,
+      investGoal: parseNum(form.investGoal) ?? 0,
+      priceCsvUrl: form.priceCsvUrl.trim(),
+    });
+    setMsg({ tone: 'ok', text: 'Ajustes guardados.' });
+  };
+
+  const download = async () => {
+    const b = await exportBackup();
+    const blob = new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cartera-copia-${today()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const restore = async (f?: File) => {
+    if (!f) return;
+    if (!confirm('Esto sustituye todos los datos actuales por los de la copia. ¿Seguir?')) return;
+    try {
+      await importBackup(JSON.parse(await f.text()));
+      setMsg({ tone: 'ok', text: 'Copia restaurada.' });
+    } catch (e) {
+      setMsg({ tone: 'warn', text: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const wipe = async () => {
+    if (!confirm('¿Borrar todos los datos de la app en este dispositivo? Descarga antes una copia si la quieres conservar. No se puede deshacer.')) return;
+    await Promise.all([db.assets.clear(), db.txs.clear(), db.quotes.clear(), db.history.clear()]);
+    setMsg({ tone: 'ok', text: 'Datos borrados.' });
+  };
+
+  const template = sheetTemplate(data.assets, st.baseCurrency);
+  const pv = preview ? computePortfolio(preview.assets, preview.txs, preview.quotes, today()) : undefined;
+
+  return (
+    <div className="stack">
+      <h1>Ajustes</h1>
+      {msg && <p className={`notice ${msg.tone}`} role="status">{msg.text}</p>}
+
+      <section className="panel stack" style={{ gap: 12 }}>
+        <h2>Importar la Excel</h2>
+        <p className="muted">Lee cada hoja de empresa (compras, ventas, splits, dividendos y opciones), la hoja Ventas y el histórico de rentabilidad. Los precios se toman de la última vez que se abrió en Google Sheets.</p>
+        <label className="btn" style={{ alignSelf: 'flex-start' }}>
+          <Icon name="upload" />{busy ? 'Leyendo…' : 'Elegir archivo .xlsx'}
+          <input type="file" accept=".xlsx,.xls" hidden disabled={busy} onChange={(e) => onExcel(e.target.files?.[0])} />
+        </label>
+        {preview && pv && (
+          <div className="notice">
+            <p><b>{preview.assets.length} empresas</b> y <b>{preview.txs.length} movimientos</b> encontrados.</p>
+            <table style={{ margin: '10px 0', maxWidth: 480 }}>
+              <thead><tr><th></th><th className="num">Excel</th><th className="num">App</th></tr></thead>
+              <tbody>
+                <tr><td>Invertido</td><td className="num">{eur(preview.excelTotals.invested)}</td><td className="num">{eur(pv.investedEUR)}</td></tr>
+                <tr><td>Valor</td><td className="num">{eur(preview.excelTotals.value)}</td><td className="num">{eur(pv.valueEUR)}</td></tr>
+                <tr><td>Dividendos</td><td className="num">{eur(preview.excelTotals.dividends)}</td><td className="num">{eur(pv.dividendsEUR)}</td></tr>
+                <tr><td>Ganancia de ventas</td><td className="num">{eur(preview.excelTotals.realized)}</td><td className="num">{eur(pv.realizedEUR)}</td></tr>
+              </tbody>
+            </table>
+            {preview.warnings.length > 0 && (
+              <details><summary>{preview.warnings.length} avisos</summary><ul>{preview.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul></details>
+            )}
+            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+              <button className="btn primary" onClick={confirmImport}>Importar estos datos</button>
+              <button className="btn" onClick={() => setPreview(null)}>Cancelar</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="panel stack" style={{ gap: 12 }}>
+        <h2>Datos generales</h2>
+        <div className="grid-form">
+          <label className="field"><span>Liquidez sin invertir (€)</span><input inputMode="decimal" value={form.liquidity} onChange={(e) => setForm({ ...form, liquidity: e.target.value })} /></label>
+          <label className="field"><span>Coste de vida mensual (€)</span><input inputMode="decimal" value={form.costOfLiving} onChange={(e) => setForm({ ...form, costOfLiving: e.target.value })} /><span className="hint">Para calcular la independencia financiera.</span></label>
+          <label className="field"><span>Objetivo de inversión (€)</span><input inputMode="decimal" value={form.investGoal} onChange={(e) => setForm({ ...form, investGoal: e.target.value })} /></label>
+        </div>
+        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={saveGeneral}>Guardar ajustes</button>
+      </section>
+
+      <section className="panel stack" style={{ gap: 12 }}>
+        <h2>Precios</h2>
+        <p className="muted">Los precios salen gratis de Google Finance a través de una hoja de Google tuya. Se prepara una sola vez:</p>
+        <ol style={{ margin: 0, paddingLeft: 20 }} className="small">
+          <li>Crea una hoja nueva en Google Sheets.</li>
+          <li>Copia el texto de abajo y pégalo en la celda A1.</li>
+          <li>En Archivo &gt; Compartir &gt; Publicar en la web, elige esa hoja y el formato «Valores separados por comas (.csv)», y pulsa Publicar.</li>
+          <li>Copia el enlace que te da y pégalo aquí debajo.</li>
+        </ol>
+        <pre className="code">{template}</pre>
+        <button
+          className="btn"
+          style={{ alignSelf: 'flex-start' }}
+          onClick={async () => {
+            await navigator.clipboard.writeText(template);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          }}
+        >
+          {copied ? 'Copiado' : 'Copiar texto para la hoja'}
+        </button>
+        <p className="muted small">Si compras una empresa nueva, vuelve aquí y copia el texto otra vez para añadir su ticker a la hoja.</p>
+        <label className="field">
+          <span>Enlace CSV publicado</span>
+          <input value={form.priceCsvUrl} onChange={(e) => setForm({ ...form, priceCsvUrl: e.target.value })} placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" />
+        </label>
+        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={saveGeneral}>Guardar enlace</button>
+        {st.lastPriceUpdate && <p className="muted small">Última actualización: {new Date(st.lastPriceUpdate).toLocaleString('es-ES')}</p>}
+      </section>
+
+      <section className="panel stack" style={{ gap: 12 }}>
+        <h2>Copia de seguridad</h2>
+        <p className="muted">Los datos se guardan solo en este dispositivo. Descarga una copia de vez en cuando, y úsala también para pasar los datos al móvil o a otro ordenador.</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={download}><Icon name="download" />Descargar copia</button>
+          <label className="btn"><Icon name="upload" />Restaurar copia<input type="file" accept=".json" hidden onChange={(e) => restore(e.target.files?.[0])} /></label>
+          <button className="btn danger" onClick={wipe}><Icon name="trash" />Borrar todos los datos</button>
+        </div>
+      </section>
+    </div>
+  );
+}

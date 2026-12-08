@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+# nunca subir datos personales
+*.xlsx
+*.xls
+cartera-copia-*.json

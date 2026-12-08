@@ -1,0 +1,74 @@
+# Mi Cartera
+
+App web para seguir una cartera de acciones, ETF y dividendos. Sustituye a la Excel «Cartera V5».
+Se instala en el móvil y en el ordenador como una app normal.
+
+## Qué hace
+
+- **Resumen:** valor, ganancia, rentabilidad, XIRR, renta mensual por dividendos frente al siguiente objetivo, histórico de rentabilidad.
+- **Cartera:** posiciones abiertas y cerradas, precio medio, peso. Cada empresa tiene su ficha con todos sus movimientos.
+- **Movimientos:** compras, ventas, splits, dividendos, primas de opciones, ingresos y retiradas. Se pueden editar y borrar.
+- **Dividendos:** este año frente al anterior, mapa por meses, reparto por empresa y simulador «¿cuándo vivo de mis dividendos?».
+- **Reparto:** por sector, país, divisa, tipo, grupo o empresa, y quién suma y quién resta.
+- **Ajustes:** importar la Excel, configurar los precios, copia de seguridad.
+- **Modo privacidad:** el botón del ojo oculta todos los importes.
+
+Los cálculos siguen las mismas reglas que la Excel: el precio medio no lleva comisiones, el invertido sí, las ventas se valoran al precio medio, y el cambio de divisa es el del día de cada operación.
+Al importar la Excel actual, los totales cuadran al céntimo con su Dashboard.
+
+## Dónde están los datos
+
+Los datos se guardan **solo en el navegador del dispositivo** donde se usa la app, sin ningún servidor.
+
+- El móvil y el ordenador no se sincronizan solos. Para pasar los datos, usa *Ajustes > Descargar copia* en uno y *Restaurar copia* en el otro.
+- Descarga una copia de vez en cuando. Si se borran los datos del navegador, se pierden.
+
+## Precios automáticos (gratis)
+
+Los precios vienen de Google Finance a través de una hoja de Google propia. Se configura una sola vez:
+
+1. En la app, entra en *Ajustes > Precios* y pulsa *Copiar texto para la hoja*.
+2. Crea una hoja nueva en Google Sheets y pega el texto en la celda A1.
+3. En *Archivo > Compartir > Publicar en la web*, elige esa hoja y el formato *CSV*, y pulsa *Publicar*.
+4. Pega el enlace en la app y pulsa *Guardar enlace*.
+
+A partir de ahí, la app actualiza los precios al abrirse y con el botón *Precios*.
+Cuando compres una empresa nueva, vuelve a copiar el texto en la hoja para añadir su ticker.
+Si una cotización no sale, puedes poner el precio a mano en la ficha de la empresa (*Editar*).
+
+## Usarla en el ordenador (para probar)
+
+Necesitas [Node.js](https://nodejs.org) instalado. En esta carpeta:
+
+```
+npm install
+npm run dev
+```
+
+Y abre http://localhost:5173.
+
+## Publicarla para usarla en el móvil
+
+```
+npm run build
+```
+
+Esto crea la carpeta `dist`. Súbela a cualquier alojamiento gratuito de páginas estáticas, por ejemplo Netlify, Cloudflare Pages o GitHub Pages.
+La página publicada no contiene datos: cada dispositivo guarda los suyos.
+
+Después, abre el enlace en el móvil:
+
+- **Android (Chrome):** menú ⋮ > *Instalar aplicación* o *Añadir a pantalla de inicio*.
+- **iPhone (Safari):** botón Compartir > *Añadir a pantalla de inicio*.
+
+## Pruebas
+
+```
+npm test
+```
+
+Para comprobar también la importación con la Excel real:
+
+```
+$env:CARTERA_XLSX="C:\ruta\Cartera.xlsx"; npm test
+```
