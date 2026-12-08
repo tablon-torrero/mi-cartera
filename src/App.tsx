@@ -5,6 +5,7 @@ import { LockScreen, Splash } from './components/LockScreen';
 import { computePortfolio, type PortfolioStats } from './engine/portfolio';
 import { PrivacyContext, today } from './format';
 import { refreshPrices } from './prices';
+import { linkOf, syncSheet, useSyncStatus } from './sync';
 import { Icon } from './components/ui';
 import { TxForm } from './components/TxForm';
 import { Resumen } from './views/Resumen';
@@ -92,6 +93,9 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
+  const connected = Boolean(linkOf(data?.settings));
+  const sync = useSyncStatus();
+
   const stats = useMemo(() => (data ? computePortfolio(data.assets, data.txs, data.quotes, today()) : undefined), [data]);
 
   const onRefresh = useCallback(async () => {
@@ -99,6 +103,11 @@ export default function App() {
     setLoadingPrices(true);
     setPriceMsg(null);
     try {
+      if (linkOf(data.settings)) {
+        await syncSheet();
+        setPriceMsg({ tone: 'ok', text: 'Datos y precios al día con la hoja de Google.' });
+        return;
+      }
       const r = await refreshPrices(data.settings.priceCsvUrl, data.assets);
       setPriceMsg({
         tone: r.missing.length ? 'warn' : 'ok',
@@ -111,9 +120,23 @@ export default function App() {
     }
   }, [data]);
 
+  // modo conectado: traer la hoja al entrar y al volver a la app (si han pasado >2 min)
+  useEffect(() => {
+    if (!unlocked || !data || !linkOf(data.settings)) return;
+    const pull = () => {
+      const s = data.settings;
+      const last = s.lastSync ? Date.parse(s.lastSync) : 0;
+      if (document.visibilityState === 'visible' && Date.now() - last > 2 * 60 * 1000) void syncSheet().catch(() => undefined);
+    };
+    pull();
+    document.addEventListener('visibilitychange', pull);
+    return () => document.removeEventListener('visibilitychange', pull);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unlocked, Boolean(data), data?.settings.lastSync, data?.settings.sheetUrl]);
+
   // actualizar precios al abrir la app si hay hoja configurada y han pasado >30 min
   useEffect(() => {
-    if (!data?.settings.priceCsvUrl || !data.assets.length) return;
+    if (!data?.settings.priceCsvUrl || !data.assets.length || linkOf(data.settings)) return;
     const last = data.settings.lastPriceUpdate ? Date.parse(data.settings.lastPriceUpdate) : 0;
     if (Date.now() - last > 30 * 60 * 1000) void onRefresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,9 +230,9 @@ export default function App() {
             <div />
             <div className="actions">
               {!empty && (
-                <button className="btn" onClick={onRefresh} disabled={loadingPrices} title="Actualizar precios">
-                  <Icon name="refresh" className={loadingPrices ? 'spin' : undefined} />
-                  <span>Precios</span>
+                <button className="btn" onClick={onRefresh} disabled={loadingPrices || sync.busy} title={connected ? 'Traer los datos de la hoja de Google' : 'Actualizar precios'}>
+                  <Icon name="refresh" className={loadingPrices || sync.busy ? 'spin' : undefined} />
+                  <span>{connected ? 'Sincronizar' : 'Precios'}</span>
                 </button>
               )}
               <button
@@ -225,6 +248,9 @@ export default function App() {
               <a className="btn icon tab-only" href="#/ajustes" aria-label="Ajustes"><Icon name="gear" /></a>
             </div>
           </div>
+          {connected && sync.error && !priceMsg && (
+            <p className="notice warn" style={{ marginBottom: 18 }} role="status">{sync.error}</p>
+          )}
           {priceMsg && (
             <p className={`notice ${priceMsg.tone}`} style={{ marginBottom: 18 }} role="status">
               {priceMsg.text}{' '}
@@ -271,6 +297,7 @@ export default function App() {
           assets={data.assets}
           quotes={data.quotes}
           defaultAssetId={txModal.assetId}
+          connected={connected}
           initial={txModal.txId ? data.txs.find((t) => t.id === txModal.txId) : undefined}
           onClose={() => setTxModal(null)}
         />

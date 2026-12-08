@@ -9,6 +9,7 @@ import { sheetTemplate } from '../prices';
 import { Icon } from '../components/ui';
 import { LockScreen } from '../components/LockScreen';
 import { createPinRecord } from '../lock';
+import { linkOf, syncSheet, useSyncStatus } from '../sync';
 
 function runImport(file: File): Promise<ImportResult> {
   return new Promise((resolve, reject) => {
@@ -39,6 +40,9 @@ export function Ajustes({ data }: ViewProps) {
   });
   const [copied, setCopied] = useState(false);
   const [changingPin, setChangingPin] = useState(false);
+  const connected = Boolean(linkOf(st));
+  const sync = useSyncStatus();
+  const [link, setLink] = useState({ url: '', token: '' });
 
   const onExcel = async (f?: File) => {
     if (!f) return;
@@ -65,13 +69,59 @@ export function Ajustes({ data }: ViewProps) {
   };
 
   const saveGeneral = async () => {
-    await saveSettings({
+    const general = {
       liquidity: parseNum(form.liquidity) ?? 0,
       costOfLiving: parseNum(form.costOfLiving) ?? 0,
       investGoal: parseNum(form.investGoal) ?? 0,
-      priceCsvUrl: form.priceCsvUrl.trim(),
-    });
+    };
+    if (connected) {
+      setBusy(true);
+      try {
+        await syncSheet([{ type: 'updateSettings', settings: general }]);
+        setMsg({ tone: 'ok', text: 'Ajustes guardados en la hoja de Google.' });
+      } catch (e) {
+        setMsg({ tone: 'warn', text: e instanceof Error ? e.message : String(e) });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    await saveSettings({ ...general, priceCsvUrl: form.priceCsvUrl.trim() });
     setMsg({ tone: 'ok', text: 'Ajustes guardados.' });
+  };
+
+  const connect = async () => {
+    const l = { url: link.url.trim(), token: link.token.trim() };
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(l.url) || !l.token) {
+      return setMsg({ tone: 'warn', text: 'Pega la dirección del puente (termina en /exec) y su clave.' });
+    }
+    if (data.assets.length && !confirm('Los datos de la app se sustituyen por los de la hoja de Google. ¿Seguir?')) return;
+    setBusy(true);
+    try {
+      await syncSheet([], l);
+      await saveSettings({ sheetUrl: l.url, sheetToken: l.token });
+      setLink({ url: '', token: '' });
+      setMsg({ tone: 'ok', text: 'Conectada a la hoja de Google.' });
+    } catch (e) {
+      setMsg({ tone: 'warn', text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disconnect = async () => {
+    if (!confirm('La app deja de leer y escribir en la hoja de Google. Los datos que ya tiene se quedan en este dispositivo. ¿Desconectar?')) return;
+    await saveSettings({ sheetUrl: undefined, sheetToken: undefined });
+    setMsg({ tone: 'ok', text: 'Desconectada. Los cambios ya solo se guardan en este dispositivo.' });
+  };
+
+  const syncNow = async () => {
+    try {
+      await syncSheet();
+      setMsg({ tone: 'ok', text: 'Datos al día con la hoja de Google.' });
+    } catch (e) {
+      setMsg({ tone: 'warn', text: e instanceof Error ? e.message : String(e) });
+    }
   };
 
   const download = async () => {
@@ -110,6 +160,36 @@ export function Ajustes({ data }: ViewProps) {
       {msg && <p className={`notice ${msg.tone}`} role="status">{msg.text}</p>}
 
       <section className="panel stack" style={{ gap: 12 }}>
+        <h2>Hoja de Google</h2>
+        {connected ? (
+          <>
+            <p className="muted">
+              La app está conectada a tu hoja de Google. Lo que añades, cambias o borras aquí se guarda en la hoja, y lo que cambias en la hoja aparece aquí al sincronizar. Los precios los pone la hoja con Google Finance.
+            </p>
+            <p className="small">
+              {st.lastSync ? <>Última sincronización: {new Date(st.lastSync).toLocaleString('es-ES')}. </> : null}
+              {st.sheetDocUrl && <a href={st.sheetDocUrl} target="_blank" rel="noreferrer">Abrir la hoja</a>}
+            </p>
+            {sync.error && <p className="notice warn">{sync.error}</p>}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn primary" onClick={syncNow} disabled={sync.busy}><Icon name="refresh" className={sync.busy ? 'spin' : undefined} />{sync.busy ? 'Sincronizando…' : 'Sincronizar ahora'}</button>
+              <button className="btn" onClick={disconnect} disabled={sync.busy}>Desconectar</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="muted">Conecta la app a una copia de la hoja «Cartera» con el puente de Apps Script instalado. El enlace privado ya la conecta solo; esto es para hacerlo a mano.</p>
+            <div className="grid-form">
+              <label className="field"><span>Dirección del puente</span><input value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} placeholder="https://script.google.com/macros/s/…/exec" /></label>
+              <label className="field"><span>Clave</span><input value={link.token} onChange={(e) => setLink({ ...link, token: e.target.value })} autoComplete="off" /></label>
+            </div>
+            <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={connect} disabled={busy}>{busy ? 'Conectando…' : 'Conectar'}</button>
+          </>
+        )}
+      </section>
+
+      {!connected && (
+      <section className="panel stack" style={{ gap: 12 }}>
         <h2>Importar la Excel</h2>
         <p className="muted">Lee cada hoja de empresa (compras, ventas, splits, dividendos y opciones), la hoja Ventas y el histórico de rentabilidad. Los precios se toman de la última vez que se abrió en Google Sheets.</p>
         <label className="btn" style={{ alignSelf: 'flex-start' }}>
@@ -138,6 +218,7 @@ export function Ajustes({ data }: ViewProps) {
           </div>
         )}
       </section>
+      )}
 
       <section className="panel stack" style={{ gap: 12 }}>
         <h2>Datos generales</h2>
@@ -146,9 +227,10 @@ export function Ajustes({ data }: ViewProps) {
           <label className="field"><span>Coste de vida mensual (€)</span><input inputMode="decimal" value={form.costOfLiving} onChange={(e) => setForm({ ...form, costOfLiving: e.target.value })} /><span className="hint">Para calcular la independencia financiera.</span></label>
           <label className="field"><span>Objetivo de inversión (€)</span><input inputMode="decimal" value={form.investGoal} onChange={(e) => setForm({ ...form, investGoal: e.target.value })} /></label>
         </div>
-        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={saveGeneral}>Guardar ajustes</button>
+        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={saveGeneral} disabled={busy}>{connected ? 'Guardar en la hoja' : 'Guardar ajustes'}</button>
       </section>
 
+      {!connected && (
       <section className="panel stack" style={{ gap: 12 }}>
         <h2>Precios</h2>
         <p className="muted">Los precios salen gratis de Google Finance a través de una hoja de Google tuya. Se prepara una sola vez:</p>
@@ -178,6 +260,7 @@ export function Ajustes({ data }: ViewProps) {
         <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={saveGeneral}>Guardar enlace</button>
         {st.lastPriceUpdate && <p className="muted small">Última actualización: {new Date(st.lastPriceUpdate).toLocaleString('es-ES')}</p>}
       </section>
+      )}
 
       <section className="panel stack" style={{ gap: 12 }}>
         <h2>PIN de acceso</h2>
@@ -202,7 +285,7 @@ export function Ajustes({ data }: ViewProps) {
 
       <section className="panel stack" style={{ gap: 12 }}>
         <h2>Copia de seguridad</h2>
-        <p className="muted">Los datos se guardan solo en este dispositivo. Descarga una copia de vez en cuando, y úsala también para pasar los datos al móvil o a otro ordenador.</p>
+        <p className="muted">{connected ? 'Los datos están en tu hoja de Google; esta copia es un extra, por si acaso.' : 'Los datos se guardan solo en este dispositivo. Descarga una copia de vez en cuando, y úsala también para pasar los datos al móvil o a otro ordenador.'}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn" onClick={download}><Icon name="download" />Descargar copia</button>
           <label className="btn"><Icon name="upload" />Restaurar copia<input type="file" accept=".json" hidden onChange={(e) => restore(e.target.files?.[0])} /></label>

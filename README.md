@@ -37,12 +37,28 @@ npm run seal -- "C:\ruta\Cartera.xlsx"
 
 Después hay que subir el nuevo `public/seed.enc` a GitHub y enviar el enlace que aparece en la consola.
 
+## Conectada a la hoja de Google
+
+La app puede trabajar sobre una copia de la hoja «Cartera» en Google Sheets. La hoja es la fuente de verdad:
+
+- Lo que se añade, cambia o borra en la app se escribe en la hoja (compras, ventas, dividendos, primas, empresas y datos generales).
+- Lo que se cambia en la hoja aparece en la app al abrirla, al volver a ella o con el botón *Sincronizar*.
+- Los precios y cambios de divisa los calcula la hoja con Google Finance.
+- Las filas se reordenan por fecha al guardar, porque las fórmulas de la hoja calculan fila a fila.
+- Lo que viene de la pestaña Ventas (posiciones cerradas antes) solo se puede cambiar en la hoja.
+- Sin conexión, la app enseña los últimos datos pero no guarda cambios.
+
+La app habla con la hoja a través de un pequeño programa de Apps Script, `apps-script/Code.gs`, que se instala en la hoja y se publica como aplicación web. Las instrucciones están al principio del archivo.
+Solo responde a quien conozca su clave. La dirección y la clave van cifradas dentro del enlace privado:
+
+```
+npm run seal -- --sheet https://script.google.com/macros/s/…/exec --token-file C:\ruta\clave.txt
+```
+
 ## Dónde están los datos
 
-Los datos se guardan **solo en el navegador del dispositivo** donde se usa la app, sin ningún servidor.
-
-- El móvil y el ordenador no se sincronizan solos. Para pasar los datos, usa *Ajustes > Descargar copia* en uno y *Restaurar copia* en el otro.
-- Descarga una copia de vez en cuando. Si se borran los datos del navegador, se pierden.
+- **Conectada:** en la hoja de Google. La app guarda una copia en el dispositivo para abrir rápido.
+- **Sin conectar:** **solo en el navegador del dispositivo**, sin ningún servidor. El móvil y el ordenador no se sincronizan solos: usa *Ajustes > Descargar copia* en uno y *Restaurar copia* en el otro. Descarga una copia de vez en cuando.
 
 ## Precios automáticos (gratis)
 

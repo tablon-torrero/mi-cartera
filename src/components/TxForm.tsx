@@ -4,6 +4,8 @@ import { fxFor, quoteMap } from '../engine/portfolio';
 import { parseNum, today } from '../format';
 import { TX_LABEL, type Asset, type AssetType, type Quote, type Tx, type TxKind } from '../types';
 import { Modal } from './ui';
+import { sheetIdOf, sheetRefOf } from '../importer/book';
+import { SHEET_KINDS, syncSheet, txOps } from '../sync';
 
 const KINDS: TxKind[] = ['buy', 'sell', 'dividend', 'option', 'split', 'deposit', 'withdrawal'];
 const NEW = '__new__';
@@ -15,12 +17,15 @@ export function TxForm({
   quotes,
   initial,
   defaultAssetId,
+  connected,
   onClose,
 }: {
   assets: Asset[];
   quotes: Quote[];
   initial?: Tx;
   defaultAssetId?: string;
+  /** conectada a la hoja de Google: se guarda allí */
+  connected?: boolean;
   onClose: () => void;
 }) {
   const sorted = useMemo(() => [...assets].sort((a, b) => a.name.localeCompare(b.name)), [assets]);
@@ -35,6 +40,9 @@ export function TxForm({
   const [note, setNote] = useState(initial?.note ?? '');
   const [na, setNa] = useState({ ticker: '', name: '', currency: 'USD', country: '', sector: '', type: 'Acción' as AssetType });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const kinds = connected ? SHEET_KINDS : KINDS;
+  const readOnly = Boolean(connected && initial && !sheetRefOf(initial.id));
 
   const needsAsset = !['deposit', 'withdrawal'].includes(kind);
   const isTrade = kind === 'buy' || kind === 'sell';
@@ -46,14 +54,22 @@ export function TxForm({
 
   async function save() {
     setError('');
-    let aid: string | undefined = needsAsset ? assetId : undefined;
-    if (needsAsset && assetId === NEW) {
-      if (!na.ticker.trim() || !na.name.trim()) return setError('Escribe el ticker y el nombre de la empresa nueva.');
-      aid = newId('a');
-      await db.assets.add({ id: aid, ticker: na.ticker.trim().toUpperCase(), name: na.name.trim(), currency: na.currency.trim().toUpperCase() || 'EUR', country: na.country.trim(), sector: na.sector.trim(), type: na.type });
+    if (busy || readOnly) return;
+    setBusy(true);
+    try {
+      await doSave();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
     }
+  }
+
+  async function doSave() {
+    const creating = needsAsset && assetId === NEW;
+    if (creating && (!na.ticker.trim() || !na.name.trim())) return setError('Escribe el ticker y el nombre de la empresa nueva.');
     if (!date) return setError('Pon la fecha.');
-    const tx: Tx = { id: initial?.id ?? newId('t'), kind, date, seq: initial?.seq ?? (await nextSeq()), assetId: aid, note: note.trim() || undefined, label: initial?.label };
+    const tx: Tx = { id: initial?.id ?? newId('t'), kind, date, seq: initial?.seq ?? (await nextSeq()), note: note.trim() || undefined, label: initial?.label };
     if (isTrade) {
       const sh = parseNum(shares);
       const px = parseNum(price);
@@ -71,8 +87,40 @@ export function TxForm({
       const a = parseNum(amount);
       if (a == null || a === 0) return setError('Pon el importe.');
       tx.amount = a;
+      if (kind === 'option') {
+        tx.fx = currency === 'EUR' ? 1 : initial?.kind === 'option' && initial.fx ? initial.fx : fxNow;
+        if (connected && !tx.fx) return setError(`Falta el cambio ${currency}/EUR para guardar la prima.`);
+      }
     }
-    await db.txs.put(tx);
+
+    const newAsset = {
+      ticker: na.ticker.trim().toUpperCase(),
+      name: na.name.trim(),
+      currency: na.currency.trim().toUpperCase() || 'EUR',
+      country: na.country.trim(),
+      sector: na.sector.trim(),
+    };
+    let aid: string | undefined = needsAsset ? assetId : undefined;
+
+    if (connected) {
+      if (creating) {
+        // la empresa nueva ocupa una pestaña libre de la hoja
+        const d = await syncSheet([{ type: 'addAsset', asset: newAsset }]);
+        if (d.result?.sheetId == null) throw new Error('La hoja no ha creado la pestaña de la empresa.');
+        aid = `s${d.result.sheetId}`;
+        setAssetId(aid);
+        await db.assets.update(aid, { type: na.type });
+      }
+      const gid = sheetIdOf(aid);
+      if (gid == null) throw new Error('Esta empresa no está en la hoja de Google.');
+      await syncSheet(txOps({ ...tx, assetId: aid }, initial, gid, currency));
+    } else {
+      if (creating) {
+        aid = newId('a');
+        await db.assets.add({ id: aid, ...newAsset, type: na.type });
+      }
+      await db.txs.put({ ...tx, assetId: aid });
+    }
     onClose();
   }
 
@@ -83,15 +131,16 @@ export function TxForm({
       footer={
         <>
           <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn primary" onClick={save}>{initial ? 'Guardar cambios' : 'Añadir'}</button>
+          <button className="btn primary" onClick={save} disabled={busy || readOnly}>{busy ? 'Guardando en la hoja…' : initial ? 'Guardar cambios' : 'Añadir'}</button>
         </>
       }
     >
       <div className="stack" style={{ gap: 12 }}>
+        {readOnly && <p className="notice">Este movimiento viene de la hoja Ventas (posiciones ya cerradas). Para cambiarlo, edítalo en Google Sheets.</p>}
         <label className="field">
           <span>Tipo</span>
           <select value={kind} onChange={(e) => setKind(e.target.value as TxKind)}>
-            {KINDS.map((k) => <option key={k} value={k}>{TX_LABEL[k]}</option>)}
+            {kinds.map((k) => <option key={k} value={k}>{TX_LABEL[k]}</option>)}
             {initial?.kind === 'realized' && <option value="realized">{TX_LABEL.realized}</option>}
           </select>
         </label>
@@ -163,10 +212,12 @@ export function TxForm({
           </label>
         )}
 
-        <label className="field">
-          <span>Nota</span>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional" />
-        </label>
+        {!connected && (
+          <label className="field">
+            <span>Nota</span>
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional" />
+          </label>
+        )}
 
         {error && <p className="notice warn" role="alert">{error}</p>}
       </div>

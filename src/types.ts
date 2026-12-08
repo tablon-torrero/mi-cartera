@@ -76,6 +76,13 @@ export interface Settings {
   pinHash?: string;
   pinSalt?: string;
   pinIter?: number;
+  /** Modo conectado: dirección /exec del puente de Apps Script de la hoja de Google */
+  sheetUrl?: string;
+  /** clave secreta del puente (llega cifrada en el enlace privado) */
+  sheetToken?: string;
+  /** dirección de la hoja de Google, para abrirla */
+  sheetDocUrl?: string;
+  lastSync?: string;
 }
 
 export interface HistoryPoint {
