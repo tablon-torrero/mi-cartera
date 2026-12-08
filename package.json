@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seal": "vite-node scripts/seal.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",

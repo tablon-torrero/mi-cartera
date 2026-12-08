@@ -32,6 +32,7 @@ const paths: Record<string, ReactNode> = {
   edit: <path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" />,
   download: <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />,
+  lock: <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />,
 };
 
 export function Icon({ name, className }: { name: keyof typeof paths | string; className?: string }) {

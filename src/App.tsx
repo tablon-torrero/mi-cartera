@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { db, saveSettings, useAppData, type AppData } from './db';
+import { db, replaceAll, saveSettings, useAppData, type AppData } from './db';
+import { activationKeyFromHash, checkPin, createPinRecord, openSeed, type SeedPayload } from './lock';
+import { LockScreen, Splash } from './components/LockScreen';
 import { computePortfolio, type PortfolioStats } from './engine/portfolio';
 import { PrivacyContext, today } from './format';
 import { refreshPrices } from './prices';
@@ -46,6 +48,40 @@ export default function App() {
   const [txModal, setTxModal] = useState<{ assetId?: string; txId?: string } | null>(null);
   const [priceMsg, setPriceMsg] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
   const [loadingPrices, setLoadingPrices] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const [activation, setActivation] = useState<
+    { status: 'loading' } | { status: 'ready'; payload: SeedPayload } | { status: 'error'; error: string } | null
+  >(null);
+
+  // enlace privado #activar=CLAVE: descargar y descifrar los datos iniciales
+  useEffect(() => {
+    const key = activationKeyFromHash(window.location.hash);
+    if (!key) return;
+    // quitar la clave de la barra de direcciones y del historial
+    history.replaceState(null, '', window.location.pathname + window.location.search + '#/resumen');
+    setActivation({ status: 'loading' });
+    (async () => {
+      try {
+        const res = await fetch('seed.enc', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se encontraron los datos en la web.');
+        const payload = await openSeed(new Uint8Array(await res.arrayBuffer()), key);
+        setActivation({ status: 'ready', payload });
+      } catch (e) {
+        setActivation({ status: 'error', error: e instanceof Error ? e.message : String(e) });
+      }
+    })();
+  }, []);
+
+  // bloquear de nuevo si la app pasa más de 5 minutos en segundo plano
+  useEffect(() => {
+    let hiddenAt = 0;
+    const on = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) setUnlocked(false);
+    };
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
 
   useEffect(() => {
     const on = () => {
@@ -90,6 +126,60 @@ export default function App() {
   }, [stats]);
 
   if (!data || !stats) return null;
+
+  // ---------- acceso con PIN ----------
+  if (activation?.status === 'loading') return <Splash title="Preparando tus datos…" />;
+  if (activation?.status === 'error') {
+    return (
+      <Splash
+        title="No se pudieron cargar los datos"
+        text={activation.error}
+        action={<button className="btn primary" onClick={() => setActivation(null)}>Continuar</button>}
+      />
+    );
+  }
+  const seed = activation?.status === 'ready' ? activation.payload : undefined;
+  const applySeed = async () => {
+    if (seed) await replaceAll(seed);
+    setActivation(null);
+  };
+  if (!data.settings.pinHash) {
+    return (
+      <LockScreen
+        mode="create"
+        message={
+          seed
+            ? `Tus datos están listos: ${seed.assets.length} empresas y ${seed.txs.length} movimientos. Crea un PIN para protegerlos. Te lo pedirá cada vez que entres.`
+            : 'Te lo pedirá cada vez que entres en la app.'
+        }
+        onCreate={async (pin) => {
+          await applySeed();
+          await saveSettings(await createPinRecord(pin));
+          setUnlocked(true);
+        }}
+      />
+    );
+  }
+  if (!unlocked) {
+    return (
+      <LockScreen
+        mode="unlock"
+        message={seed ? 'Introduce tu PIN para cargar los datos del enlace.' : undefined}
+        onUnlock={async (pin) => {
+          if (!(await checkPin(pin, data.settings))) return false;
+          if (seed && (!data.assets.length || confirm('¿Sustituir los datos de este dispositivo por los del enlace?'))) await applySeed();
+          else setActivation(null);
+          setUnlocked(true);
+          return true;
+        }}
+        onForgot={async () => {
+          if (!confirm('Para entrar sin el PIN hay que borrar los datos de este dispositivo. Después podrás recuperarlos abriendo otra vez el enlace privado o restaurando una copia de seguridad. ¿Borrar y crear un PIN nuevo?')) return;
+          await Promise.all([db.assets.clear(), db.txs.clear(), db.quotes.clear(), db.history.clear(), db.settings.clear()]);
+          window.location.reload();
+        }}
+      />
+    );
+  }
   const privacy = data.settings.privacy;
   const props: ViewProps = { data, stats, openTx: (o) => setTxModal(o ?? {}) };
   const empty = data.assets.length === 0;
@@ -131,6 +221,7 @@ export default function App() {
               >
                 <Icon name={privacy ? 'eyeOff' : 'eye'} />
               </button>
+              <button className="btn icon" onClick={() => setUnlocked(false)} aria-label="Bloquear" title="Bloquear"><Icon name="lock" /></button>
               <a className="btn icon tab-only" href="#/ajustes" aria-label="Ajustes"><Icon name="gear" /></a>
             </div>
           </div>

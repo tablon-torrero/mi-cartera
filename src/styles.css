@@ -234,3 +234,23 @@ pre.code { background: #f2f5f1; border: 1px solid var(--line); border-radius: va
 @media (max-width: 860px) { .tab-only { display: inline-flex; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 details summary { cursor: pointer; }
+
+/* ---------- pantalla de PIN ---------- */
+.lock { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: var(--teal); padding: 24px; }
+.lock-card { width: min(340px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; color: #f3f5f0; text-align: center; }
+.lock-card img { border-radius: 14px; box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+.lock-card h1 { font-size: 1.5rem; }
+.lock-msg { color: #b9d4cf; font-size: 0.92rem; max-width: 30ch; }
+.dots { display: flex; gap: 14px; margin-top: 6px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #b9d4cf; transition: background .12s; }
+.dots i.on { background: var(--gold); border-color: var(--gold); }
+.lock-error { min-height: 1.4em; color: #ffc9bb; font-size: 0.88rem; }
+.keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+.keypad button { width: 72px; height: 72px; border-radius: 50%; border: none; background: rgba(255,255,255,.1); color: #fff; font-family: var(--display); font-size: 1.6rem; font-weight: 600; cursor: pointer; display: grid; place-items: center; }
+.keypad button:hover:not(:disabled) { background: rgba(255,255,255,.18); }
+.keypad button:active:not(:disabled) { background: rgba(255,255,255,.28); }
+.keypad button:disabled { opacity: .4; cursor: default; }
+.keypad button svg { width: 26px; height: 26px; }
+.lock-forgot { color: #b9d4cf; margin-top: 6px; }
+.lock .btn.primary { background: var(--gold); border-color: var(--gold); color: #2b1f05; }
+@media (prefers-reduced-motion: reduce) { .dots i { transition: none; } }

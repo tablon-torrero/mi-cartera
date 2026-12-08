@@ -7,6 +7,8 @@ import { eur, parseNum, today } from '../format';
 import type { ImportResult } from '../importer/excel';
 import { sheetTemplate } from '../prices';
 import { Icon } from '../components/ui';
+import { LockScreen } from '../components/LockScreen';
+import { createPinRecord } from '../lock';
 
 function runImport(file: File): Promise<ImportResult> {
   return new Promise((resolve, reject) => {
@@ -36,6 +38,7 @@ export function Ajustes({ data }: ViewProps) {
     priceCsvUrl: st.priceCsvUrl,
   });
   const [copied, setCopied] = useState(false);
+  const [changingPin, setChangingPin] = useState(false);
 
   const onExcel = async (f?: File) => {
     if (!f) return;
@@ -175,6 +178,27 @@ export function Ajustes({ data }: ViewProps) {
         <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={saveGeneral}>Guardar enlace</button>
         {st.lastPriceUpdate && <p className="muted small">Última actualización: {new Date(st.lastPriceUpdate).toLocaleString('es-ES')}</p>}
       </section>
+
+      <section className="panel stack" style={{ gap: 12 }}>
+        <h2>PIN de acceso</h2>
+        <p className="muted">La app pide el PIN al abrirse y tras 5 minutos en segundo plano. El candado de arriba la bloquea al momento.</p>
+        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => setChangingPin(true)}><Icon name="lock" />Cambiar PIN</button>
+      </section>
+
+      {changingPin && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 100 }}>
+          <LockScreen
+            mode="create"
+            message="Elige el PIN nuevo."
+            onCreate={async (pin) => {
+              await saveSettings(await createPinRecord(pin));
+              setChangingPin(false);
+              setMsg({ tone: 'ok', text: 'PIN cambiado.' });
+            }}
+          />
+          <button className="btn ghost" style={{ position: 'fixed', top: 16, right: 16, color: '#fff' }} onClick={() => setChangingPin(false)}>Cancelar</button>
+        </div>
+      )}
 
       <section className="panel stack" style={{ gap: 12 }}>
         <h2>Copia de seguridad</h2>

@@ -72,6 +72,10 @@ export interface Settings {
   priceCsvUrl: string;
   privacy: boolean;
   lastPriceUpdate?: string;
+  /** hash del PIN de acceso (nunca el PIN) */
+  pinHash?: string;
+  pinSalt?: string;
+  pinIter?: number;
 }
 
 export interface HistoryPoint {

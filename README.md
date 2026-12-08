@@ -16,6 +16,27 @@ Se instala en el móvil y en el ordenador como una app normal.
 Los cálculos siguen las mismas reglas que la Excel: el precio medio no lleva comisiones, el invertido sí, las ventas se valoran al precio medio, y el cambio de divisa es el del día de cada operación.
 Al importar la Excel actual, los totales cuadran al céntimo con su Dashboard.
 
+## Acceso con PIN y enlace privado
+
+- La app pide un **PIN de 6 dígitos** al abrirse, y otra vez tras 5 minutos en segundo plano. El candado de arriba la bloquea al momento.
+- El PIN lo crea quien la usa la primera vez. En el dispositivo solo se guarda un hash del PIN, nunca el PIN.
+- Tras 5 intentos fallidos, la app espera 30 segundos.
+- Para olvidos: «He olvidado el PIN» borra los datos del dispositivo. Después se recuperan con el enlace privado o con una copia de seguridad.
+
+### Datos iniciales cifrados
+
+`public/seed.enc` contiene los datos de la Excel cifrados con AES-256-GCM, con una clave aleatoria de 256 bits.
+La clave **no está en el repositorio**: va solo en el enlace privado, después del `#` (`…/mi-cartera/#activar=CLAVE`).
+Lo que va después del `#` no se envía nunca al servidor. Al abrir el enlace, la app descarga `seed.enc`, lo descifra en el móvil, quita la clave de la barra de direcciones y pide crear el PIN.
+
+Para generar unos datos nuevos y un enlace nuevo (el anterior deja de servir):
+
+```
+npm run seal -- "C:\ruta\Cartera.xlsx"
+```
+
+Después hay que subir el nuevo `public/seed.enc` a GitHub y enviar el enlace que aparece en la consola.
+
 ## Dónde están los datos
 
 Los datos se guardan **solo en el navegador del dispositivo** donde se usa la app, sin ningún servidor.
