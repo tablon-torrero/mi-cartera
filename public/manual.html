@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0F5C55" />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<title>Manual de Mi Cartera</title>
+<style>
+@font-face { font-family: 'Bricolage'; src: url('./manual/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Public Sans'; src: url('./manual/fonts/public-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --paper: #eef1ec;
+  --sheet: #fbfcfa;
+  --ink: #1b2a25;
+  --ink-2: #44544e;
+  --ink-3: #6f7d77;
+  --line: #d8dfd8;
+  --teal: #0f5c55;
+  --teal-2: #d6e5e1;
+  --gold: #c08a1e;
+  --gold-2: #f4e5c4;
+  --pos: #2d7a4b;
+  --neg: #b2442f;
+  --tab: #e2e7e1;
+  --display: 'Bricolage', 'Segoe UI', system-ui, sans-serif;
+  --text: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 17px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 700; }
+h3 { font-size: 1.2rem; font-weight: 650; }
+p { margin: 0; }
+a { color: var(--teal); }
+b, strong { font-weight: 650; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.wrap { width: min(1080px, 100%); margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--ink-3); }
+.small { font-size: 0.88rem; }
+
+/* ---------- portada ---------- */
+.hero { background: var(--teal); color: #fff; padding: 22px 0 0; }
+.hero .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hero .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+.hero .back { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.35); padding: 7px 14px; border-radius: 999px; font-size: 0.92rem; white-space: nowrap; }
+.hero .back:hover { background: rgba(255,255,255,.1); }
+.hero h1 { font-size: clamp(2.4rem, 9vw, 4.4rem); font-weight: 750; margin: 44px 0 14px; max-width: 13ch; letter-spacing: -0.03em; }
+.hero .lead { font-size: 1.12rem; max-width: 46ch; color: #d9ebe7; }
+.hero .note { margin-top: 10px; font-size: 0.88rem; color: #a9cdc6; }
+
+/* barra de pestañas, como la de abajo de Google Sheets */
+.tabs-label { margin: 40px 0 8px; font-size: 0.88rem; color: #a9cdc6; }
+.tabs { display: flex; gap: 3px; overflow-x: auto; padding: 0 20px; margin: 0 -20px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; display: flex; flex-direction: column; gap: 2px; min-width: 108px; padding: 9px 14px 12px; background: #0b4a44; color: #d9ebe7; text-decoration: none; border-radius: 10px 10px 0 0; border-top: 3px solid transparent; }
+.tab .s { font-weight: 600; font-size: 0.95rem; color: #fff; }
+.tab .a { font-size: 0.8rem; }
+.tab:hover, .tab:focus-visible { background: var(--paper); color: var(--ink-2); border-top-color: var(--gold); }
+.tab:hover .s, .tab:focus-visible .s { color: var(--ink); }
+
+/* ---------- secciones ---------- */
+section { padding: 64px 0 8px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 8px; }
+.intro { font-size: 1.08rem; color: var(--ink-2); max-width: 60ch; margin: 12px 0 28px; }
+.from { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--ink-3); }
+.sheet-tab { display: inline-block; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); background: var(--sheet); border: 1px solid var(--line); border-bottom: 3px solid #1e8e3e; padding: 2px 10px; border-radius: 6px 6px 2px 2px; white-space: nowrap; }
+
+.pair { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
+@media (min-width: 860px) {
+  .pair { grid-template-columns: 340px 1fr; gap: 56px; }
+  .pair > .shot { position: sticky; top: 20px; }
+}
+
+/* móvil con la captura */
+.shot { margin: 0 auto; width: min(340px, 88vw); }
+.phone { background: #17211e; border-radius: 34px; padding: 9px; box-shadow: 0 18px 40px -18px rgba(15, 50, 45, .45); }
+.screen { border-radius: 26px; overflow: hidden; background: var(--paper); }
+.screen.scroll { height: min(620px, 135vw); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.canvas { position: relative; }
+.canvas img { display: block; width: 100%; height: auto; }
+.shot figcaption { margin-top: 10px; text-align: center; font-size: 0.85rem; color: var(--ink-3); }
+.pin { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #fff; font: 700 0.82rem/26px var(--display); text-align: center; box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(0,0,0,.25); pointer-events: none; transition: transform .2s; }
+.pin.on { transform: translate(-50%, -50%) scale(1.35); background: var(--teal); }
+@media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+
+/* leyenda: los números son los de la captura */
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.legend li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 12px 12px 12px 10px; border-radius: 14px; cursor: pointer; }
+.legend li:hover, .legend li.on { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); }
+.legend li::before { content: attr(data-n); width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #fff; font: 700 0.82rem/26px var(--display); text-align: center; margin-top: 1px; }
+.legend li.on::before { background: var(--teal); }
+.legend li > div > b { display: block; }
+.legend p { color: var(--ink-2); }
+.legend .eq { display: block; margin-top: 4px; font-size: 0.85rem; color: var(--ink-3); }
+
+.tip { margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: var(--gold-2); color: #5e430c; }
+.tip b { color: #4a3409; }
+
+/* ---------- primeros pasos ---------- */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.steps > li { counter-increment: s; background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.steps > li::before { content: 'Paso ' counter(s); display: block; font: 600 0.85rem var(--display); color: var(--gold); margin-bottom: 6px; }
+.steps h3 { margin-bottom: 6px; }
+.steps p { color: var(--ink-2); font-size: 0.96rem; }
+.steps p + p { margin-top: 8px; }
+
+/* ---------- mapa hoja → app ---------- */
+.map { display: grid; gap: 10px; }
+.map-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.2fr); align-items: center; gap: 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-decoration: none; color: inherit; }
+a.map-row:hover { border-color: var(--teal); }
+.map-row .l { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-row .arrow { color: var(--gold); font-size: 1.3rem; text-align: center; }
+.map-row .r > b { display: block; color: var(--teal); }
+.map-row .r span { font-size: 0.88rem; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .map-row { grid-template-columns: 1fr; gap: 6px; }
+  .map-row .arrow { display: none; }
+}
+
+/* ---------- botones de arriba ---------- */
+.bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 12px; margin: 6px 0 4px; }
+.bar-item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.fake { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); font-weight: 500; }
+.fake.round { width: 44px; padding: 0; }
+.fake.plus { background: var(--teal); color: #fff; border: none; width: 52px; height: 52px; }
+.fake svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bar-item span { font-size: 0.88rem; color: var(--ink-2); line-height: 1.35; }
+
+/* ---------- glosario ---------- */
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; margin-top: 28px; background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.gloss div { padding: 14px 16px; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+.gloss dt { font-weight: 650; }
+.gloss dd { margin: 3px 0 0; font-size: 0.93rem; color: var(--ink-2); }
+
+/* ---------- recetas ---------- */
+.recipes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+details.recipe { background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; }
+details.recipe > summary { list-style: none; cursor: pointer; padding: 18px 20px; display: flex; align-items: center; gap: 14px; }
+details.recipe > summary::-webkit-details-marker { display: none; }
+details.recipe > summary h3 { flex: 1; }
+details.recipe > summary .chip { flex: none; }
+details.recipe > summary::after { content: '+'; font: 400 1.6rem/1 var(--display); color: var(--teal); width: 24px; text-align: center; }
+details.recipe[open] > summary::after { content: '–'; }
+.recipe-body { padding: 0 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+@media (min-width: 860px) { .recipe-body.with-shot { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .recipe-body .shot { width: 300px; } }
+.recipe-body ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.recipe-body ol li::marker { color: var(--gold); font-weight: 700; }
+.chip { display: inline-block; font-size: 0.82rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--teal-2); color: var(--teal); }
+.chip.gold { background: var(--gold-2); color: #7a5512; }
+.chip.red { background: #f5dcd5; color: var(--neg); }
+.ui { display: inline-block; font-weight: 600; padding: 0 8px; border-radius: 6px; background: var(--teal-2); color: var(--teal); white-space: nowrap; }
+
+/* mini hoja: así queda en tu hoja */
+.gs-wrap { overflow-x: auto; margin-top: 4px; }
+.gs-cap { font-size: 0.85rem; color: var(--ink-3); margin: 14px 0 6px; }
+table.gs { border-collapse: collapse; font-size: 0.85rem; background: #fff; min-width: 100%; }
+table.gs th, table.gs td { border: 1px solid #dadce0; padding: 5px 9px; white-space: nowrap; }
+table.gs thead th { background: #f1f3f4; color: #5f6368; font-weight: 500; text-align: center; }
+table.gs tbody th { background: #f1f3f4; color: #5f6368; font-weight: 500; width: 34px; text-align: center; }
+table.gs td.h { color: #5f6368; font-size: 0.78rem; background: #f8f9fa; }
+table.gs td.new { background: #e6f4ea; box-shadow: inset 0 0 0 2px #1e8e3e; }
+table.gs td.num { text-align: right; }
+
+/* ---------- sincronización ---------- */
+.sync { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; margin-bottom: 28px; }
+@media (min-width: 720px) { .sync { grid-template-columns: 1fr 150px 1fr; } }
+.node { background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.node h3 { margin-bottom: 6px; }
+.node p { font-size: 0.95rem; color: var(--ink-2); }
+.link-arrows { text-align: center; color: var(--teal); font: 600 0.88rem var(--display); }
+.link-arrows svg { display: block; margin: 0 auto 4px; width: 120px; height: 44px; }
+@media (max-width: 719px) { .link-arrows svg { transform: rotate(90deg); width: 70px; } }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.rule { padding: 16px; border-radius: 16px; background: var(--sheet); border: 1px solid var(--line); }
+.rule > b { display: block; margin-bottom: 4px; }
+.rule p { font-size: 0.94rem; color: var(--ink-2); }
+
+/* ---------- preguntas ---------- */
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 14px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; color: var(--teal); font: 400 1.4rem/1 var(--display); }
+.faq details[open] summary::after { content: '–'; }
+.faq details p { padding: 0 0 18px; color: var(--ink-2); max-width: 64ch; }
+
+footer { padding: 64px 0 48px; text-align: center; }
+footer .btn { display: inline-block; background: var(--teal); color: #fff; text-decoration: none; padding: 13px 24px; border-radius: 999px; font-weight: 600; }
+footer p { margin-top: 14px; font-size: 0.85rem; color: var(--ink-3); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <span class="brand">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#5f8f88" stroke-width="3"/><path d="M15 44 L28 31 L36 38 L49 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="4.5" fill="#d9a23a"/></svg>
+        Manual
+      </span>
+      <a class="back" href="./">Volver a la app</a>
+    </div>
+    <h1>Tu hoja, ahora en el bolsillo</h1>
+    <p class="lead">Todo lo que hacías en la hoja «Cartera» lo tienes en la app, ordenado en pantallas. Y lo que apuntas en un sitio aparece en el otro.</p>
+    <p class="note">Las capturas de este manual llevan datos inventados.</p>
+
+    <p class="tabs-label">Toca una pestaña de tu hoja para ver dónde está en la app:</p>
+    <nav class="tabs" aria-label="Pestañas de la hoja y su pantalla en la app">
+      <a class="tab" href="#resumen"><span class="s">Dashboard</span><span class="a">Resumen</span></a>
+      <a class="tab" href="#cartera"><span class="s">Cartera</span><span class="a">Cartera</span></a>
+      <a class="tab" href="#ficha"><span class="s">Logista, Pepsi…</span><span class="a">Ficha de empresa</span></a>
+      <a class="tab" href="#dividendos"><span class="s">DIV y Cal</span><span class="a">Dividendos</span></a>
+      <a class="tab" href="#reparto"><span class="s">Análisis</span><span class="a">Reparto</span></a>
+      <a class="tab" href="#cartera"><span class="s">Ventas</span><span class="a">Cartera › Cerradas</span></a>
+      <a class="tab" href="#resumen"><span class="s">Rent</span><span class="a">Gráfico del Resumen</span></a>
+      <a class="tab" href="#ajustes"><span class="s">Datos generales</span><span class="a">Ajustes</span></a>
+      <a class="tab" href="#empezar"><span class="s">Ayuda</span><span class="a">Este manual</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================================================================ -->
+<section id="empezar">
+  <h2>Primeros pasos</h2>
+  <p class="intro">Solo la primera vez. Después, abres la app desde el icono y pones tu PIN.</p>
+  <ol class="steps">
+    <li>
+      <h3>Abre tu enlace privado</h3>
+      <p>Es el enlace largo que te pasaron. Ábrelo en el móvil: en Chrome si tienes Android, en Safari si tienes iPhone.</p>
+      <p>Ese enlace es tu llave: no lo compartas con nadie.</p>
+    </li>
+    <li>
+      <h3>Crea tu PIN</h3>
+      <p>Elige 6 números y repítelos. Te lo pedirá cada vez que abras la app y cuando vuelvas a ella tras 5 minutos.</p>
+    </li>
+    <li>
+      <h3>Instálala como una app</h3>
+      <p><b>Android:</b> menú ⋮ de Chrome › <i>Instalar aplicación</i>.</p>
+      <p><b>iPhone:</b> botón Compartir de Safari › <i>Añadir a pantalla de inicio</i>.</p>
+    </li>
+    <li>
+      <h3>Ábrela desde el icono</h3>
+      <p>Aparece «Cartera» en tu pantalla de inicio. Pon tu PIN y ya estás dentro con todos tus datos de la hoja.</p>
+    </li>
+  </ol>
+
+  <div class="pair" style="margin-top: 36px">
+    <figure class="shot">
+      <div class="phone"><div class="screen"><div class="canvas"><img src="./manual/pin.jpg" alt="Pantalla del PIN, con el teclado numérico" width="780" height="1688" loading="lazy" /></div></div></div>
+      <figcaption>La pantalla del PIN</figcaption>
+    </figure>
+    <div>
+      <h3>Sobre el PIN</h3>
+      <ul class="legend" style="margin-top: 12px">
+        <li data-n="·"><div><b>Si fallas 5 veces</b><p>La app espera 30 segundos antes de dejarte probar otra vez.</p></div></li>
+        <li data-n="·"><div><b>Si se te olvida</b><p>Toca <span class="ui">He olvidado el PIN</span>. Borra los datos del móvil, pero no los de tu hoja. Vuelve a abrir tu enlace privado y crea un PIN nuevo: todo vuelve a aparecer.</p></div></li>
+        <li data-n="·"><div><b>Para cambiarlo</b><p>Ve a <span class="ui">Ajustes</span> › <span class="ui">Cambiar PIN</span>.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="mapa">
+  <h2>Dónde está cada cosa de tu hoja</h2>
+  <p class="intro">La app no tiene pestañas: tiene pantallas. Esta es la equivalencia.</p>
+  <div class="map">
+    <a class="map-row" href="#resumen"><div class="l"><span class="sheet-tab">Dashboard</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Resumen</b><span>Valor, ganancia, rentabilidad, dividendos al mes y objetivos.</span></div></a>
+    <a class="map-row" href="#cartera"><div class="l"><span class="sheet-tab">Cartera</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Cartera</b><span>La lista de tus posiciones, con su valor y ganancia.</span></div></a>
+    <a class="map-row" href="#ficha"><div class="l"><span class="sheet-tab">Logista</span><span class="sheet-tab">Pepsi</span><span class="sheet-tab">…</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Ficha de la empresa</b><span>Toca una empresa en Cartera. Ahí están sus cifras y sus compras, ventas y dividendos.</span></div></a>
+    <a class="map-row" href="#como"><div class="l"><span class="sheet-tab">Columnas B a G</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Botón + › Compra o Venta</b><span>Cada compra o venta que escribías a mano en la pestaña de la empresa.</span></div></a>
+    <a class="map-row" href="#como"><div class="l"><span class="sheet-tab">Columnas P y Q</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Botón + › Dividendo</b><span>Cada dividendo cobrado.</span></div></a>
+    <a class="map-row" href="#como"><div class="l"><span class="sheet-tab">Columnas S a U</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Botón + › Prima opción</b><span>Las primas de opciones vendidas.</span></div></a>
+    <a class="map-row" href="#dividendos"><div class="l"><span class="sheet-tab">DIV</span><span class="sheet-tab">Cal</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Dividendos</b><span>Este año contra el anterior, el mapa por meses, por empresa y el simulador.</span></div></a>
+    <a class="map-row" href="#reparto"><div class="l"><span class="sheet-tab">Análisis</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Reparto</b><span>Cuánto tienes por sector, país, divisa, tipo o empresa.</span></div></a>
+    <a class="map-row" href="#cartera"><div class="l"><span class="sheet-tab">Ventas</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Cartera › Cerradas</b><span>Lo que ya vendiste. También sale en Movimientos.</span></div></a>
+    <a class="map-row" href="#resumen"><div class="l"><span class="sheet-tab">Rent</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Gráfico «Rentabilidad acumulada»</b><span>En el Resumen. La hoja sigue guardando un punto cada día.</span></div></a>
+    <a class="map-row" href="#ajustes"><div class="l"><span class="sheet-tab">Dashboard: liquidez, coste de vida, objetivo</span></div><div class="arrow" aria-hidden="true">→</div><div class="r"><b>Ajustes › Datos generales</b><span>Las tres casillas que rellenabas a mano en el Dashboard.</span></div></a>
+  </div>
+  <p class="tip"><b>Las pestañas con número</b> (46, 47, 321…) son pestañas de empresa vacías. La app las usa cuando compras una empresa nueva, así que no las borres.</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="moverse">
+  <h2>Moverse por la app</h2>
+  <p class="intro">Arriba hay cuatro botones que están siempre. Abajo, las cinco pantallas. Y el botón verde redondo sirve para apuntar algo.</p>
+
+  <div class="bar" role="list">
+    <div class="bar-item" role="listitem">
+      <span class="fake"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg>Sincronizar</span>
+      <span>Trae lo último de tu hoja</span>
+    </div>
+    <div class="bar-item" role="listitem">
+      <span class="fake round"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span>Oculta los importes en euros</span>
+    </div>
+    <div class="bar-item" role="listitem">
+      <span class="fake round"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <span>Bloquea la app ya</span>
+    </div>
+    <div class="bar-item" role="listitem">
+      <span class="fake round"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+      <span>Ajustes</span>
+    </div>
+    <div class="bar-item" role="listitem">
+      <span class="fake round plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span>Apuntar una compra, venta, dividendo o prima</span>
+    </div>
+  </div>
+
+  <div class="pair" style="margin-top: 32px">
+    <figure class="shot" id="f-privacidad">
+      <div class="phone"><div class="screen"><div class="canvas">
+        <img src="./manual/privacidad.jpg" alt="El Resumen con los importes ocultos por puntos" width="780" height="1688" loading="lazy" />
+        <b class="pin" style="--x:68.7%;--y:9.6%">1</b>
+        <b class="pin" style="--x:30%;--y:23%">2</b>
+        <b class="pin" style="--x:50%;--y:92.6%">3</b>
+      </div></div></div>
+      <figcaption>Con el ojo tachado, los euros salen como puntos</figcaption>
+    </figure>
+    <ul class="legend" data-for="f-privacidad">
+      <li data-n="1"><div><b>El ojo: modo privacidad</b><p>Tócalo antes de enseñar el móvil a alguien. Vuelve a tocarlo para ver los euros otra vez.</p></div></li>
+      <li data-n="2"><div><b>Los euros, tapados</b><p>Los importes salen como puntos. Los porcentajes y el número de acciones se siguen viendo.</p></div></li>
+      <li data-n="3"><div><b>La barra de abajo</b><p>Las cinco pantallas: <b>Resumen</b>, <b>Cartera</b>, <b>Dividendos</b>, <b>Reparto</b> y <b>Movimientos</b>. En el ordenador está a la izquierda.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="resumen">
+  <div class="sec-head"><h2>Resumen</h2><span class="from">En tu hoja: <span class="sheet-tab">Dashboard</span><span class="sheet-tab">Rent</span></span></div>
+  <p class="intro">La primera pantalla. De un vistazo: cuánto tienes, cuánto ganas y cuánto te pagan tus dividendos. Desliza dentro del móvil para verla entera.</p>
+  <div class="pair">
+    <figure class="shot" id="f-resumen">
+      <div class="phone"><div class="screen scroll"><div class="canvas">
+        <img src="./manual/resumen-completo.jpg" alt="Pantalla Resumen completa" width="780" height="4184" loading="lazy" />
+        <b class="pin" style="--x:62%;--y:9.2%">1</b>
+        <b class="pin" style="--x:80%;--y:11.6%">2</b>
+        <b class="pin" style="--x:90%;--y:15.2%">3</b>
+        <b class="pin" style="--x:62%;--y:23.3%">4</b>
+        <b class="pin" style="--x:94%;--y:25.1%">5</b>
+        <b class="pin" style="--x:50%;--y:31.3%">6</b>
+        <b class="pin" style="--x:88%;--y:51.1%">7</b>
+        <b class="pin" style="--x:88%;--y:72.7%">8</b>
+      </div></div></div>
+      <figcaption>Desliza dentro del móvil · toca un número de la lista</figcaption>
+    </figure>
+    <ul class="legend" data-for="f-resumen">
+      <li data-n="1"><div><b>Valor de la cartera</b><p>Lo que valen hoy tus acciones, en euros, con el precio y el cambio de divisa de Google Finance.</p></div></li>
+      <li data-n="2"><div><b>Cuánto ganas sobre lo invertido</b><p>La ganancia de lo que tienes ahora, sin contar dividendos. Verde si ganas, rojo si pierdes.</p></div></li>
+      <li data-n="3"><div><b>Invertido, liquidez y posiciones</b><p>Lo que pagaste por lo que tienes (con comisiones), el dinero sin invertir que pones en Ajustes, y cuántas empresas tienes.</p></div></li>
+      <li data-n="4"><div><b>Tus dividendos al mes</b><p>Lo cobrado en los últimos 12 meses, dividido entre 12. Debajo, lo cobrado este año y el yield.</p></div></li>
+      <li data-n="5"><div><b>La escalera de objetivos</b><p>La barra dorada se llena hacia el siguiente escalón: 20, 50, 100, 150, 200, 300 €/mes… Al llegar, salta al siguiente.</p></div></li>
+      <li data-n="6"><div><b>Las cifras de la cartera</b><p>Lo que veías en el Dashboard. Abajo explicamos cada una.</p></div></li>
+      <li data-n="7"><div><b>Rentabilidad acumulada</b><p>Es tu pestaña Rent en gráfico. Elige 3 meses, este año, 1 año o todo. Toca la línea para ver el valor de un día.</p></div></li>
+      <li data-n="8"><div><b>Las que más suben y más bajan</b><p>Tus 4 mejores y 4 peores posiciones. Toca una para abrir su ficha.</p></div></li>
+    </ul>
+  </div>
+
+  <dl class="gloss" aria-label="Qué significa cada cifra">
+    <div><dt>Ganancia total</dt><dd>Todo lo ganado: lo que tienes, más ventas, dividendos y primas.</dd></div>
+    <div><dt>Rentabilidad + dividendos</dt><dd>Cuánto has ganado sobre lo invertido, contando los dividendos cobrados.</dd></div>
+    <div><dt>Rentabilidad anual (XIRR)</dt><dd>Tu rentabilidad por año, teniendo en cuenta cuándo metiste cada euro.</dd></div>
+    <div><dt>Sin efecto divisa</dt><dd>Lo que ganarías si el dólar y las otras monedas no se hubieran movido.</dd></div>
+    <div><dt>Dividendos totales</dt><dd>Todo lo cobrado en dividendos desde el principio, neto.</dd></div>
+    <div><dt>Ganancia de ventas</dt><dd>Lo ganado (o perdido) al vender. Incluye la pestaña Ventas.</dd></div>
+    <div><dt>Objetivo</dt><dd>Cuánto te falta para tu objetivo de inversión: valor más liquidez, dividido por el objetivo.</dd></div>
+    <div><dt>Independencia financiera</dt><dd>Qué parte de tu coste de vida pagan ya tus dividendos al mes.</dd></div>
+    <div><dt>Yield on cost</dt><dd>Dividendos de 12 meses ÷ lo que pagaste. El «yield actual» divide por lo que vale hoy.</dd></div>
+  </dl>
+</section>
+
+<!-- ================================================================ -->
+<section id="cartera">
+  <div class="sec-head"><h2>Cartera</h2><span class="from">En tu hoja: <span class="sheet-tab">Cartera</span><span class="sheet-tab">Ventas</span></span></div>
+  <p class="intro">La lista de tus empresas, de la que más vale a la que menos.</p>
+  <div class="pair">
+    <figure class="shot" id="f-cartera">
+      <div class="phone"><div class="screen"><div class="canvas">
+        <img src="./manual/cartera.jpg" alt="Pantalla Cartera con la lista de posiciones" width="780" height="1688" loading="lazy" />
+        <b class="pin" style="--x:70%;--y:20%">1</b>
+        <b class="pin" style="--x:68%;--y:25.9%">2</b>
+        <b class="pin" style="--x:55%;--y:33.5%">3</b>
+        <b class="pin" style="--x:90%;--y:38.4%">4</b>
+      </div></div></div>
+    </figure>
+    <ul class="legend" data-for="f-cartera">
+      <li data-n="1"><div><b>Abiertas y Cerradas</b><p><b>Abiertas</b> es lo que tienes hoy. <b>Cerradas</b> es lo que ya vendiste del todo, con lo que ganaste: aquí está tu pestaña Ventas.</p></div></li>
+      <li data-n="2"><div><b>Buscar</b><p>Escribe el nombre o el ticker para encontrar una empresa.</p></div></li>
+      <li data-n="3"><div><b>Cada empresa</b><p>Nombre, ticker y cuántas acciones tienes. <b>Tócala para abrir su ficha.</b></p></div></li>
+      <li data-n="4"><div><b>Valor y ganancia</b><p>Lo que vale hoy en euros y cuánto ganas o pierdes, en euros y en porcentaje.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="ficha">
+  <div class="sec-head"><h2>Ficha de la empresa</h2><span class="from">En tu hoja: la pestaña de cada empresa</span></div>
+  <p class="intro">Es la pestaña de la empresa, pero ya calculada. Arriba las cifras, abajo todos sus movimientos.</p>
+  <div class="pair">
+    <figure class="shot" id="f-ficha">
+      <div class="phone"><div class="screen scroll"><div class="canvas">
+        <img src="./manual/ficha-completa.jpg" alt="Ficha de Coca-Cola con sus cifras y movimientos" width="780" height="4550" loading="lazy" />
+        <b class="pin" style="--x:34%;--y:4.4%">1</b>
+        <b class="pin" style="--x:62%;--y:9.8%">2</b>
+        <b class="pin" style="--x:50%;--y:11.5%">3</b>
+        <b class="pin" style="--x:52%;--y:37.8%">4</b>
+        <b class="pin" style="--x:66%;--y:41.3%">5</b>
+      </div></div></div>
+      <figcaption>Desliza dentro del móvil para ver los movimientos</figcaption>
+    </figure>
+    <ul class="legend" data-for="f-ficha">
+      <li data-n="1"><div><b>Volver</b><p>Te devuelve a la lista de Cartera.</p></div></li>
+      <li data-n="2"><div><b>Editar y Borrar</b><p><b>Editar</b> cambia nombre, ticker, divisa, país, sector, tipo y grupo; se guarda en la cabecera de su pestaña. <b>Borrar</b> vacía la pestaña de la empresa en la hoja para que se pueda reutilizar.</p></div></li>
+      <li data-n="3"><div><b>Sus cifras</b><p>Valor, ganancia, rentabilidad en euros y en su moneda, acciones, precio medio, precio actual, invertido, dividendos, yield on cost, peso en tu cartera y primas.</p><span class="eq">El precio medio no lleva comisiones; lo invertido sí, como en tu hoja.</span></div></li>
+      <li data-n="4"><div><b>Añadir</b><p>Apunta una compra, venta, dividendo o prima de esta empresa. Es lo mismo que el botón verde +, con la empresa ya elegida.</p></div></li>
+      <li data-n="5"><div><b>Cada movimiento</b><p>El lápiz lo corrige y la papelera lo borra. Los dos cambian también tu hoja.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="dividendos">
+  <div class="sec-head"><h2>Dividendos</h2><span class="from">En tu hoja: <span class="sheet-tab">DIV</span><span class="sheet-tab">Cal</span></span></div>
+  <p class="intro">Todo lo que cobras, mes a mes y empresa a empresa. Y cuándo podrías vivir de ello.</p>
+  <div class="pair">
+    <figure class="shot" id="f-dividendos">
+      <div class="phone"><div class="screen scroll"><div class="canvas">
+        <img src="./manual/dividendos-completo.jpg" alt="Pantalla Dividendos completa" width="780" height="4360" loading="lazy" />
+        <b class="pin" style="--x:50%;--y:6%">1</b>
+        <b class="pin" style="--x:60%;--y:22.4%">2</b>
+        <b class="pin" style="--x:56%;--y:38.7%">3</b>
+        <b class="pin" style="--x:50%;--y:50.6%">4</b>
+        <b class="pin" style="--x:90%;--y:69.3%">5</b>
+      </div></div></div>
+      <figcaption>Desliza dentro del móvil</figcaption>
+    </figure>
+    <ul class="legend" data-for="f-dividendos">
+      <li data-n="1"><div><b>Las cifras del año</b><p>Lo cobrado este año frente al mismo periodo del año pasado, cuánto ha crecido, los últimos 12 meses, la media al mes y el total.</p></div></li>
+      <li data-n="2"><div><b>Este año contra el anterior</b><p>Cada mes, dos barras: la clara es el año pasado y la dorada, este año.</p></div></li>
+      <li data-n="3"><div><b>Mapa por meses</b><p>Es tu pestaña Cal: cuánto cobraste cada mes de cada año. Cuanto más oscuro, más cobraste.</p></div></li>
+      <li data-n="4"><div><b>Por empresa</b><p>Quién te ha pagado más desde el principio.</p></div></li>
+      <li data-n="5"><div><b>¿Cuándo vivo de mis dividendos?</b><p>Pon cuánto quieres cobrar al mes, cuánto vas a invertir cada mes y el yield que esperas. Te dice en qué año llegarías. Es una estimación, nada más.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="reparto">
+  <div class="sec-head"><h2>Reparto</h2><span class="from">En tu hoja: <span class="sheet-tab">Análisis</span></span></div>
+  <p class="intro">Cómo está repartido tu dinero, para ver si dependes demasiado de algo.</p>
+  <div class="pair">
+    <figure class="shot" id="f-reparto">
+      <div class="phone"><div class="screen scroll"><div class="canvas">
+        <img src="./manual/reparto-completo.jpg" alt="Pantalla Reparto con el gráfico de sectores" width="780" height="2784" loading="lazy" />
+        <b class="pin" style="--x:50%;--y:15.7%">1</b>
+        <b class="pin" style="--x:50%;--y:29%">2</b>
+        <b class="pin" style="--x:33%;--y:42.5%">3</b>
+        <b class="pin" style="--x:80%;--y:65.8%">4</b>
+      </div></div></div>
+      <figcaption>Desliza dentro del móvil</figcaption>
+    </figure>
+    <ul class="legend" data-for="f-reparto">
+      <li data-n="1"><div><b>Elige cómo agrupar</b><p>Por sector, país, divisa, tipo (acción, ETF u otro), grupo o empresa.</p></div></li>
+      <li data-n="2"><div><b>El gráfico</b><p>Cada color es un trozo de tu cartera. Toca un trozo para ver su nombre.</p></div></li>
+      <li data-n="3"><div><b>La tabla</b><p>Peso, valor y ganancia de cada grupo. Desliza la tabla hacia la izquierda para ver la ganancia.</p></div></li>
+      <li data-n="4"><div><b>Quién suma y quién resta</b><p>Cuánto gana o pierde cada empresa, en euros. Toca una para abrir su ficha.</p></div></li>
+    </ul>
+  </div>
+  <p class="tip"><b>Tipo y grupo</b> solo existen en la app; la hoja no los tiene. Se cambian en la ficha de la empresa, con <span class="ui">Editar</span>.</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="movimientos">
+  <div class="sec-head"><h2>Movimientos</h2><span class="from">En tu hoja: las columnas B–G, P–Q y S–U de todas las pestañas</span></div>
+  <p class="intro">Todas tus compras, ventas, dividendos y primas juntas, de la más nueva a la más vieja.</p>
+  <div class="pair">
+    <figure class="shot" id="f-movimientos">
+      <div class="phone"><div class="screen"><div class="canvas">
+        <img src="./manual/movimientos.jpg" alt="Pantalla Movimientos con filtros y la lista" width="780" height="1688" loading="lazy" />
+        <b class="pin" style="--x:58%;--y:32%">1</b>
+        <b class="pin" style="--x:70%;--y:42%">2</b>
+        <b class="pin" style="--x:68%;--y:53.3%">3</b>
+      </div></div></div>
+    </figure>
+    <ul class="legend" data-for="f-movimientos">
+      <li data-n="1"><div><b>Filtros</b><p>Ve solo los dividendos de 2025, o solo las compras de una empresa. Combina <b>Tipo</b>, <b>Año</b> y <b>Buscar</b>.</p></div></li>
+      <li data-n="2"><div><b>Cada línea</b><p>Qué fue, de qué empresa y cuánto en euros. Rojo es dinero que sale (compras); verde, dinero que entra.</p></div></li>
+      <li data-n="3"><div><b>Corregir o borrar</b><p>El lápiz abre el movimiento para cambiarlo. La papelera lo borra, después de preguntarte.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="ajustes">
+  <div class="sec-head"><h2>Ajustes</h2><span class="from">En tu hoja: <span class="sheet-tab">Dashboard</span> (las casillas que rellenas tú)</span></div>
+  <p class="intro">Se abre con el engranaje de arriba.</p>
+  <div class="pair">
+    <figure class="shot" id="f-ajustes">
+      <div class="phone"><div class="screen scroll"><div class="canvas">
+        <img src="./manual/ajustes-completo.jpg" alt="Pantalla Ajustes" width="780" height="3214" loading="lazy" />
+        <b class="pin" style="--x:50%;--y:10%">1</b>
+        <b class="pin" style="--x:52%;--y:23.4%">2</b>
+        <b class="pin" style="--x:55%;--y:42.9%">3</b>
+        <b class="pin" style="--x:50%;--y:64.8%">4</b>
+        <b class="pin" style="--x:62%;--y:78.2%">5</b>
+      </div></div></div>
+      <figcaption>Desliza dentro del móvil</figcaption>
+    </figure>
+    <ul class="legend" data-for="f-ajustes">
+      <li data-n="1"><div><b>Manual de uso</b><p>Este manual, siempre a mano.</p></div></li>
+      <li data-n="2"><div><b>Hoja de Google</b><p>Cuándo se sincronizó por última vez, un enlace para abrir tu hoja y el botón para sincronizar ahora. <b>No toques «Desconectar»</b>: la app dejaría de hablar con tu hoja.</p></div></li>
+      <li data-n="3"><div><b>Datos generales</b><p>Liquidez sin invertir, coste de vida al mes y objetivo de inversión. Son las casillas del Dashboard. Cámbialas y pulsa <span class="ui">Guardar en la hoja</span>.</p></div></li>
+      <li data-n="4"><div><b>PIN de acceso</b><p>Para cambiar tu PIN de 6 números.</p></div></li>
+      <li data-n="5"><div><b>Copia de seguridad</b><p>Tus datos ya están en la hoja de Google. <b>Descargar copia</b> guarda un archivo extra por si acaso. <b>Borrar todos los datos</b> solo borra el móvil, nunca la hoja.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="como">
+  <h2>Cómo apuntar cada cosa</h2>
+  <p class="intro">Todo empieza en el botón verde <b>+</b>. Al pulsar <span class="ui">Añadir</span>, la app lo escribe en la pestaña de la empresa, en la primera fila libre, igual que hacías a mano. Toca cada caso para abrirlo.</p>
+
+  <div class="recipes">
+    <details class="recipe" open>
+      <summary><span class="chip">Compra</span><h3>He comprado acciones</h3></summary>
+      <div class="recipe-body with-shot">
+        <div>
+          <ol>
+            <li>Pulsa el botón verde <b>+</b>.</li>
+            <li>En <b>Tipo</b> deja <span class="ui">Compra</span>.</li>
+            <li>En <b>Empresa o ETF</b> elige la empresa. Si es nueva, mira el caso «Una empresa que no tenía».</li>
+            <li>Pon la <b>fecha</b>, las <b>acciones</b>, el <b>precio</b> y la <b>comisión</b>, en la moneda de la empresa.</li>
+            <li>Si es en dólares u otra moneda, pon el <b>cambio</b> de ese día. Si lo dejas vacío, usa el de hoy.</li>
+            <li>Pulsa <span class="ui">Añadir</span>. Tarda unos segundos: está escribiendo en tu hoja.</li>
+          </ol>
+          <p class="gs-cap">Así queda en la pestaña de la empresa:</p>
+          <div class="gs-wrap"><table class="gs">
+            <thead><tr><th></th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr></thead>
+            <tbody>
+              <tr><th>6</th><td class="h">Operación</td><td class="h">Fecha</td><td class="h">Acciones</td><td class="h">Precio</td><td class="h">Comisión</td><td class="h">Cambio</td></tr>
+              <tr><th>7</th><td>Compra</td><td>14/02/2023</td><td class="num">20</td><td class="num">60,20</td><td class="num">1</td><td class="num">0,92</td></tr>
+              <tr><th>8</th><td class="new">Compra</td><td class="new">08/12/2026</td><td class="new num">10</td><td class="new num">71,40</td><td class="new num">1</td><td class="new num">0,93</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <figure class="shot"><div class="phone"><div class="screen"><div class="canvas"><img src="./manual/anadir-compra.jpg" alt="Formulario para añadir una compra" width="780" height="1688" loading="lazy" /></div></div></div></figure>
+      </div>
+    </details>
+
+    <details class="recipe">
+      <summary><span class="chip red">Venta</span><h3>He vendido acciones</h3></summary>
+      <div class="recipe-body">
+        <div>
+          <ol>
+            <li>Pulsa <b>+</b> y elige <span class="ui">Venta</span> en <b>Tipo</b>.</li>
+            <li>Elige la empresa y pon fecha, acciones vendidas, precio de venta, comisión y cambio.</li>
+            <li>Pulsa <span class="ui">Añadir</span>.</li>
+          </ol>
+          <p style="margin-top: 12px">La ganancia se calcula como en tu hoja: precio de venta menos tu precio medio. Si vendes todas las acciones, la empresa pasa a <b>Cartera › Cerradas</b>.</p>
+          <p class="gs-cap">En la hoja, es una fila más en B:G con «Venta»:</p>
+          <div class="gs-wrap"><table class="gs">
+            <thead><tr><th></th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr></thead>
+            <tbody><tr><th>9</th><td class="new">Venta</td><td class="new">08/12/2026</td><td class="new num">5</td><td class="new num">72,10</td><td class="new num">1</td><td class="new num">0,93</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="recipe">
+      <summary><span class="chip gold">Dividendo</span><h3>He cobrado un dividendo</h3></summary>
+      <div class="recipe-body with-shot">
+        <div>
+          <ol>
+            <li>Pulsa <b>+</b> y elige <span class="ui">Dividendo</span>.</li>
+            <li>Elige la empresa y la fecha de cobro.</li>
+            <li>En <b>Importe neto (EUR)</b> pon lo que te ha llegado a la cuenta, en euros, después de retenciones.</li>
+            <li>Pulsa <span class="ui">Añadir</span>.</li>
+          </ol>
+          <p class="gs-cap">En la hoja va a las columnas P y Q:</p>
+          <div class="gs-wrap"><table class="gs">
+            <thead><tr><th></th><th>P</th><th>Q</th></tr></thead>
+            <tbody>
+              <tr><th>6</th><td class="h">Fecha</td><td class="h">Dividendo</td></tr>
+              <tr><th>21</th><td class="new">01/12/2026</td><td class="new num">12,60</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <figure class="shot"><div class="phone"><div class="screen"><div class="canvas"><img src="./manual/anadir-dividendo.jpg" alt="Formulario para añadir un dividendo" width="780" height="1688" loading="lazy" /></div></div></div></figure>
+      </div>
+    </details>
+
+    <details class="recipe">
+      <summary><span class="chip gold">Prima opción</span><h3>He cobrado una prima de opciones</h3></summary>
+      <div class="recipe-body">
+        <div>
+          <ol>
+            <li>Pulsa <b>+</b> y elige <span class="ui">Prima opción</span>.</li>
+            <li>Elige la empresa de la opción y la fecha.</li>
+            <li>Pon el <b>importe neto en euros</b>. La app lo pasa a la moneda de la empresa al escribirlo en la hoja.</li>
+            <li>Pulsa <span class="ui">Añadir</span>.</li>
+          </ol>
+          <p class="gs-cap">En la hoja va a las columnas S, T y U:</p>
+          <div class="gs-wrap"><table class="gs">
+            <thead><tr><th></th><th>S</th><th>T</th><th>U</th></tr></thead>
+            <tbody>
+              <tr><th>6</th><td class="h">Fecha</td><td class="h">Prima</td><td class="h">Cambio</td></tr>
+              <tr><th>7</th><td class="new">17/10/2025</td><td class="new num">40,00</td><td class="new num">0,92</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="recipe">
+      <summary><span class="chip">Nueva</span><h3>He comprado una empresa que no tenía</h3></summary>
+      <div class="recipe-body with-shot">
+        <div>
+          <ol>
+            <li>Pulsa <b>+</b>, deja <span class="ui">Compra</span> y en <b>Empresa o ETF</b> elige <span class="ui">+ Empresa nueva…</span> (al final de la lista).</li>
+            <li>Escribe el <b>ticker como en Google Finance</b>: <code>NYSE:KO</code>, <code>BME:LOG</code>, <code>NASDAQ:PEP</code>. Si no lo sabes, búscalo en Google Finance.</li>
+            <li>Pon el nombre, la divisa (USD, EUR…), el país y el sector.</li>
+            <li>Rellena la compra como siempre y pulsa <span class="ui">Añadir</span>.</li>
+          </ol>
+          <p style="margin-top: 12px">La app coge una de las pestañas vacías con número, le pone el nombre de la empresa y rellena su cabecera (B3 ticker, C3 divisa, E3 país, F3 sector). La hoja empieza a traer su precio sola.</p>
+        </div>
+        <figure class="shot"><div class="phone"><div class="screen"><div class="canvas"><img src="./manual/anadir-empresa-nueva.jpg" alt="Formulario de compra con los datos de una empresa nueva" width="780" height="1688" loading="lazy" /></div></div></div></figure>
+      </div>
+    </details>
+
+    <details class="recipe">
+      <summary><span class="chip">Corregir</span><h3>Me he equivocado en un movimiento</h3></summary>
+      <div class="recipe-body">
+        <ol>
+          <li>Búscalo en la ficha de la empresa o en <b>Movimientos</b>.</li>
+          <li>Toca el <b>lápiz</b>, cambia lo que esté mal y guarda.</li>
+          <li>Para quitarlo del todo, toca la <b>papelera</b> y confirma. Se borra también de la hoja.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="recipe">
+      <summary><span class="chip">Datos</span><h3>Ha cambiado mi liquidez, mi coste de vida o mi objetivo</h3></summary>
+      <div class="recipe-body">
+        <ol>
+          <li>Toca el engranaje de arriba para abrir <b>Ajustes</b>.</li>
+          <li>En <b>Datos generales</b> cambia la cifra.</li>
+          <li>Pulsa <span class="ui">Guardar en la hoja</span>. Se escribe en el Dashboard.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sincronizar">
+  <h2>La hoja y la app, siempre iguales</h2>
+  <p class="intro">Tu hoja de Google sigue siendo la que manda. La app lee de ella y escribe en ella.</p>
+
+  <div class="sync">
+    <div class="node"><h3>La app</h3><p>Lo que añades, corriges o borras aquí se escribe en la hoja al momento.</p></div>
+    <div class="link-arrows" aria-hidden="true">
+      <svg viewBox="0 0 120 44"><path d="M8 14h100m-8-7 8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 32H12m8-7-8 7 8 7" fill="none" stroke="#c08a1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      unos segundos
+    </div>
+    <div class="node"><h3>Tu hoja de Google</h3><p>Lo que cambias en la hoja aparece en la app al abrirla, al volver a ella o al pulsar <span class="ui">Sincronizar</span>.</p></div>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><b>Los precios los pone la hoja</b><p>Con Google Finance, como siempre. La app los recoge al sincronizar.</p></div>
+    <div class="rule"><b>Las filas se ordenan por fecha</b><p>Si apuntas algo con fecha antigua, la app lo coloca en su sitio, porque las fórmulas de la hoja calculan fila a fila.</p></div>
+    <div class="rule"><b>Sin internet</b><p>Puedes ver tus últimos datos, pero no apuntar nada. Espera a tener conexión.</p></div>
+    <div class="rule"><b>Lo de la pestaña Ventas</b><p>Las ventas antiguas de esa pestaña se ven en la app, pero solo se cambian en la hoja.</p></div>
+    <div class="rule"><b>Tu hoja original está a salvo</b><p>La app trabaja con una copia: «Cartera Julio (conectada a la app)». La original no se toca.</p></div>
+    <div class="rule"><b>Puedes seguir usando la hoja</b><p>Si te apetece apuntar algo en la hoja, hazlo. Luego pulsa <span class="ui">Sincronizar</span> en la app.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="dudas">
+  <h2>Preguntas</h2>
+  <div class="faq" style="margin-top: 18px">
+    <details><summary>Una cifra no cuadra con la hoja</summary><p>Pulsa <span class="ui">Sincronizar</span>. Si has cambiado la hoja hace un momento, la app aún no lo sabía. Los precios de Google Finance van con unos 20 minutos de retraso, así que pueden variar un poco.</p></details>
+    <details><summary>Sale «No hay conexión con la hoja de Google»</summary><p>No tienes internet en ese momento. No se ha guardado nada, ni a medias: cuando vuelvas a tener conexión, apúntalo otra vez.</p></details>
+    <details><summary>Una empresa nueva sale sin precio</summary><p>El ticker no está como lo escribe Google Finance. Abre la ficha, pulsa <span class="ui">Editar</span> y corrígelo: por ejemplo <code>BME:ITX</code> para Inditex o <code>LON:DGE</code> para Diageo.</p></details>
+    <details><summary>¿Puedo usarla en el ordenador?</summary><p>Sí. Abre tu enlace privado en el navegador del ordenador y crea un PIN. Verás lo mismo, porque los dos leen la misma hoja.</p></details>
+    <details><summary>He cambiado de móvil</summary><p>Abre tu enlace privado en el móvil nuevo, crea el PIN e instálala otra vez. Todo sale de la hoja.</p></details>
+    <details><summary>¿Quién puede ver mis datos?</summary><p>Solo quien tenga tu enlace privado y tu PIN. La página de la app no guarda datos: están en tu hoja de Google y en tu móvil.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="btn" href="./">Volver a la app</a>
+    <p>Mi Cartera · manual de uso</p>
+  </div>
+</footer>
+
+<script>
+  // Tocar una línea de la leyenda resalta su número en la captura (y la desliza hasta él).
+  document.querySelectorAll('.legend[data-for]').forEach(function (list) {
+    var fig = document.getElementById(list.dataset.for);
+    if (!fig) return;
+    var pins = fig.querySelectorAll('.pin');
+    var screen = fig.querySelector('.screen');
+    var items = list.querySelectorAll('li');
+    items.forEach(function (li, i) {
+      li.tabIndex = 0;
+      var show = function () {
+        items.forEach(function (x) { x.classList.toggle('on', x === li); });
+        pins.forEach(function (p, j) { p.classList.toggle('on', j === i); });
+        var pin = pins[i];
+        if (pin && screen.classList.contains('scroll')) {
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          screen.scrollTo({ top: pin.offsetTop - screen.clientHeight / 3, behavior: reduce ? 'auto' : 'smooth' });
+        }
+        // en el móvil la captura queda encima: que se vea
+        if (pin && window.innerWidth < 860) {
+          var r = fig.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight * 0.4) fig.scrollIntoView({ block: 'start' });
+        }
+      };
+      li.addEventListener('click', show);
+      li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+    });
+  });
+</script>
+</body>
+</html>

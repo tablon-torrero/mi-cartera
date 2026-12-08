@@ -9,6 +9,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      // el manual es una página aparte: que no la sustituya la app
+      workbox: { navigateFallbackDenylist: [/manual\.html/] },
       manifest: {
         name: 'Mi Cartera',
         short_name: 'Cartera',

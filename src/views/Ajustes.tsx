@@ -160,6 +160,12 @@ export function Ajustes({ data }: ViewProps) {
       {msg && <p className={`notice ${msg.tone}`} role="status">{msg.text}</p>}
 
       <section className="panel stack" style={{ gap: 12 }}>
+        <h2>Manual de uso</h2>
+        <p className="muted">Qué es cada pantalla, dónde está cada pestaña de tu hoja y cómo apuntar compras, ventas y dividendos.</p>
+        <a className="btn primary" style={{ alignSelf: 'flex-start' }} href="./manual.html">Abrir el manual</a>
+      </section>
+
+      <section className="panel stack" style={{ gap: 12 }}>
         <h2>Hoja de Google</h2>
         {connected ? (
           <>

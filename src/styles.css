@@ -47,7 +47,7 @@ p { margin: 0; }
 .right { text-align: right; }
 
 /* ---------- estructura ---------- */
-.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
 .rail {
   position: sticky; top: 0; height: 100vh;
   padding: 24px 14px; display: flex; flex-direction: column; gap: 4px;
@@ -65,14 +65,14 @@ p { margin: 0; }
 .navlink[aria-current='page'] { background: var(--teal); color: #fff; }
 .rail .spacer { flex: 1; }
 
-main { padding: 28px clamp(16px, 4vw, 44px) 110px; max-width: 1180px; width: 100%; }
+main { padding: 28px clamp(16px, 4vw, 44px) 110px; max-width: 1180px; width: 100%; min-width: 0; }
 .topbar { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; }
 .topbar .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 .tabbar { display: none; }
 
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .rail { display: none; }
   main { padding-top: 18px; }
   .tabbar {
@@ -183,6 +183,20 @@ tbody tr.link:hover td { background: #f2f5f1; }
 .pos-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; width: 100%; }
 .pos-item:last-child { border-bottom: none; }
 .pos-item .r { text-align: right; }
+
+/* lista móvil de movimientos */
+.tx-list { display: none; }
+@media (max-width: 700px) {
+  .tx-table { display: none; }
+  .tx-list { display: flex; flex-direction: column; }
+}
+.tx-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tx-item:last-child { border-bottom: none; }
+.tx-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tx-main a, .tx-main .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-total { text-align: right; font-weight: 600; }
+.tx-sub { font-size: 0.8rem; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-actions { display: flex; justify-content: flex-end; margin: -6px -8px -6px 0; }
 
 /* ---------- dividendos ---------- */
 .heat { display: grid; grid-template-columns: 48px repeat(12, 1fr) 80px; gap: 3px; font-size: 0.75rem; }

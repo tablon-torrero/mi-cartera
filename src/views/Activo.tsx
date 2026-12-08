@@ -25,8 +25,42 @@ export function TxRows({ txs, assets, openTx, showAsset }: { txs: Tx[]; assets: 
       }
     } else await db.txs.delete(t.id);
   };
+  const totalOf = (t: Tx) =>
+    t.kind === 'buy' ? -((t.shares ?? 0) * (t.price ?? 0) + (t.fee ?? 0)) * (t.fx ?? 1)
+    : t.kind === 'sell' ? ((t.shares ?? 0) * (t.price ?? 0) - (t.fee ?? 0)) * (t.fx ?? 1)
+    : t.kind === 'split' ? undefined
+    : t.kind === 'withdrawal' ? -(t.amount ?? 0)
+    : t.amount;
+  const chipClass = (t: Tx) => `chip ${t.kind === 'dividend' || t.kind === 'option' ? 'gold' : t.kind === 'sell' ? 'red' : ''}`;
   return (
-    <div className="table-wrap">
+    <>
+    {/* en el móvil, una lista de dos líneas en vez de la tabla ancha */}
+    <div className="tx-list">
+      {txs.map((t) => {
+        const a = t.assetId ? byId.get(t.assetId) : undefined;
+        const cur = a?.currency ?? 'EUR';
+        const total = totalOf(t);
+        const detail =
+          t.kind === 'split' ? `×${num(t.shares)}`
+          : t.shares != null ? `${num(t.shares, privacy)} acc.${t.price != null ? ` × ${money(t.price, cur)}` : ''}`
+          : '';
+        return (
+          <div className="tx-item" key={t.id}>
+            <div className="tx-main">
+              <span className={chipClass(t)}>{TX_LABEL[t.kind]}</span>
+              {showAsset && (a ? <a href={`#/activo/${a.id}`}>{a.name}</a> : <span className="muted">{t.label ?? '—'}</span>)}
+            </div>
+            <b className={`tx-total ${tone(total ?? 0)}`}>{total == null ? '' : signedEur(total, privacy)}</b>
+            <span className="tx-sub">{fdate(t.date)}{detail && ` · ${detail}`}{t.note && ` · ${t.note}`}</span>
+            <span className="tx-actions">
+              <button className="btn icon ghost" onClick={() => openTx({ txId: t.id, assetId: t.assetId })} aria-label="Editar"><Icon name="edit" /></button>
+              <button className="btn icon ghost danger" onClick={() => del(t)} aria-label="Borrar"><Icon name="trash" /></button>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+    <div className="table-wrap tx-table">
       <table>
         <thead>
           <tr>
@@ -44,17 +78,12 @@ export function TxRows({ txs, assets, openTx, showAsset }: { txs: Tx[]; assets: 
           {txs.map((t) => {
             const a = t.assetId ? byId.get(t.assetId) : undefined;
             const cur = a?.currency ?? 'EUR';
-            const total =
-              t.kind === 'buy' ? -((t.shares ?? 0) * (t.price ?? 0) + (t.fee ?? 0)) * (t.fx ?? 1)
-              : t.kind === 'sell' ? ((t.shares ?? 0) * (t.price ?? 0) - (t.fee ?? 0)) * (t.fx ?? 1)
-              : t.kind === 'split' ? undefined
-              : t.kind === 'withdrawal' ? -(t.amount ?? 0)
-              : t.amount;
+            const total = totalOf(t);
             return (
               <tr key={t.id}>
                 <td>{fdate(t.date)}</td>
                 <td>
-                  <span className={`chip ${t.kind === 'dividend' || t.kind === 'option' ? 'gold' : t.kind === 'sell' ? 'red' : ''}`}>{TX_LABEL[t.kind]}</span>
+                  <span className={chipClass(t)}>{TX_LABEL[t.kind]}</span>
                   {t.note && <span className="muted small"> {t.note}</span>}
                 </td>
                 {showAsset && (
@@ -74,6 +103,7 @@ export function TxRows({ txs, assets, openTx, showAsset }: { txs: Tx[]; assets: 
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

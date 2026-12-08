@@ -121,7 +121,7 @@ export function Resumen({ data, stats }: ViewProps) {
           <p className="muted">La gráfica aparece cuando haya más de un día de datos.</p>
         )}
         <p className="muted small" style={{ marginTop: 8 }}>
-          Se guarda un punto cada día que abres la app. El histórico anterior viene de la Excel.
+          Se guarda un punto cada día que abres la app. El histórico anterior viene de la hoja (pestaña Rent).
         </p>
       </section>
 
